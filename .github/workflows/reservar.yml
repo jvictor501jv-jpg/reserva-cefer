@@ -1,0 +1,39 @@
+name: Reservar musculação CEFER
+
+# Horários em UTC (São Paulo = UTC-3). Cada linha dispara 20 minutos antes da
+# abertura da reserva (24 h antes do treino), de domingo a quinta, para
+# reservar de segunda a sexta. O programa espera até 1 minuto antes de abrir.
+# Se mudar uma linha aqui, mude também a tabela AGENDAS em reservar.py.
+on:
+  schedule:
+    - cron: "40 10 * * 0-4"   # treino das 08:00
+    - cron: "40 11 * * 0-4"   # treino das 09:00
+    - cron: "40 12 * * 0-4"   # treino das 10:00
+    - cron: "40 13 * * 0-4"   # treino das 11:00
+    - cron: "10 17 * * 0-4"   # treino das 14:30
+    - cron: "40 18 * * 0-4"   # treino das 16:00
+    - cron: "40 19 * * 0-4"   # treino das 17:00
+  workflow_dispatch:
+    inputs:
+      alvo:
+        description: "Teste manual: data e hora do treino (AAAA-MM-DD HH:MM)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  reservar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reservar
+        run: python3 reservar.py
+        env:
+          AGENDA: ${{ github.event.schedule }}
+          ALVO: ${{ inputs.alvo }}
+          RESERVA_NOME: ${{ secrets.RESERVA_NOME }}
+          RESERVA_SOBRENOME: ${{ secrets.RESERVA_SOBRENOME }}
+          RESERVA_EMAIL: ${{ secrets.RESERVA_EMAIL }}
+          RESERVA_TELEFONE: ${{ secrets.RESERVA_TELEFONE }}
