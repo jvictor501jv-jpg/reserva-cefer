@@ -175,13 +175,16 @@ def dados_pessoais():
 
 def concluir_pedido(pedido_id, item_id, pessoa):
     """Preenche os dados e confirma. Devolve True se a reserva foi concluída."""
+    # Mesmo formato que o site envia na reserva sem conta (conferido em 11/11/2026).
     sem_aceite = {"privacyPolicyAcceptedAt": None, "termsAndConditionsAcceptedAt": None}
+    vazios = {"address": "", "address2": "", "businessNumber": "", "city": "", "company": "",
+              "country": "BR", "taxNumber": "", "vatNumber": "", "zip": ""}
     _, erros = graphql("booking-front", "SetShopperToOrderAndClientToOrderItem", M_DADOS, {
         "shopperInput": {"businessId": BUSINESS_ID, "orderId": pedido_id,
-                         "shopper": {**pessoa, "reservioConsent": sem_aceite, "shouldSignUp": False}},
+                         "shopper": {**vazios, **pessoa, "reservioConsent": sem_aceite, "shouldSignUp": False}},
         "clientInput": {"businessId": BUSINESS_ID, "orderId": pedido_id, "orderItemId": item_id,
                         "client": {**pessoa, "businessConsent": sem_aceite,
-                                   "businessMarketingNotificationsAcceptedAt": None}},
+                                   "businessMarketingNotificationsAcceptedAt": ""}},
     })
     if erros:
         log(f"Erro ao enviar os dados pessoais: {resumo(erros)}")
